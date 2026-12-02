@@ -1,0 +1,15 @@
+@startuml sec01_autenticar
+title SEC-01 - Iniciar sesion (CU-01, RF-01)
+actor Estudiante as E
+participant ":ServicioAutenticacion" as SA
+participant ":Estudiante" as U
+
+E -> SA : autenticar(idInstitucional, clave)
+SA -> U : verificarClave(clave)
+U --> SA : coincide
+alt coincide = verdadero
+  SA --> E : usuario autenticado
+else coincide = falso
+  SA --> E : error de credenciales
+end
+@enduml

@@ -1,0 +1,74 @@
+@startuml clases
+title SRSE - Diagrama de clases principal
+left to right direction
+skinparam classAttributeIconSize 0
+
+abstract class Usuario {
+  -idInstitucional: String
+  -nombre: String
+  -correo: String
+  -claveHash: String
+  +verificarClave(clave: String): boolean
+}
+class Estudiante {
+  -carrera: String
+}
+class Bibliotecario {
+  -turno: String
+}
+class Sala {
+  -codigo: String
+  -capacidad: int
+  -ubicacion: String
+  -estado: String
+  +estaDisponible(fecha: Date, inicio: Time, fin: Time): boolean
+  +inhabilitar(): void
+}
+class Reserva {
+  -idReserva: int
+  -fecha: Date
+  -horaInicio: Time
+  -horaFin: Time
+  -estado: String
+  +cancelar(): void
+  +perteneceA(idEstudiante: String): boolean
+}
+class PoliticaReserva {
+  -duracionMaximaMin: int
+  -anticipacionCancelacionMin: int
+  +validarDuracion(inicio: Time, fin: Time): boolean
+  +permiteCancelar(reserva: Reserva): boolean
+}
+class Notificacion {
+  -idNotificacion: int
+  -tipo: String
+  -mensaje: String
+  -fechaEnvio: Date
+}
+class ServicioAutenticacion {
+  +autenticar(idInstitucional: String, clave: String): Usuario
+}
+class ServicioReservas {
+  +consultarDisponibilidad(fecha: Date, inicio: Time, fin: Time, capacidad: int): List<Sala>
+  +crearReserva(idEstudiante: String, codigoSala: String, fecha: Date, inicio: Time, fin: Time): Reserva
+  +cancelarReserva(idReserva: int, idEstudiante: String): void
+  +inhabilitarSala(codigo: String): void
+}
+class ServicioNotificaciones {
+  +enviarConfirmacion(reserva: Reserva): void
+  +enviarCancelacion(reserva: Reserva): void
+}
+
+Usuario <|-- Estudiante
+Usuario <|-- Bibliotecario
+Estudiante "1" -- "0..*" Reserva : realiza
+Sala "1" -- "0..*" Reserva : es asignada a
+Bibliotecario "1..*" -- "0..*" Sala : administra
+Reserva "1" *-- "0..*" Notificacion : genera
+ServicioReservas ..> Sala : consulta e inhabilita
+ServicioReservas ..> Reserva : crea y cancela
+ServicioReservas ..> PoliticaReserva : valida con
+ServicioReservas ..> ServicioNotificaciones : usa
+ServicioNotificaciones ..> Notificacion : crea
+ServicioAutenticacion ..> Usuario : verifica
+@enduml

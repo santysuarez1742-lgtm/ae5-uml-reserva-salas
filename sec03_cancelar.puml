@@ -1,0 +1,23 @@
+@startuml sec03_cancelar
+title SEC-03 - Cancelar reserva (CU-04, RF-04, RF-05)
+actor Estudiante as E
+participant ":ServicioReservas" as SR
+participant ":Reserva" as R
+participant ":PoliticaReserva" as P
+participant ":ServicioNotificaciones" as SN
+participant ":Notificacion" as N
+
+E -> SR : cancelarReserva(idReserva, idEstudiante)
+SR -> R : perteneceA(idEstudiante)
+R --> SR : esDueno
+SR -> P : permiteCancelar(reserva)
+P --> SR : cumpleAnticipacion
+alt es dueno y cumple anticipacion
+  SR -> R : cancelar()
+  SR -> SN : enviarCancelacion(reserva)
+  SN -> N ** : <<create>> Notificacion(tipo = CANCELACION)
+  SR --> E : reserva cancelada
+else regla incumplida
+  SR --> E : rechazo con motivo
+end
+@enduml

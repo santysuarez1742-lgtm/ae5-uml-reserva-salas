@@ -1,0 +1,11 @@
+@startuml sec04_inhabilitar_sala
+title SEC-04 - Inhabilitar sala (CU-05, RF-06)
+actor Bibliotecario as B
+participant ":ServicioReservas" as SR
+participant ":Sala" as S
+
+B -> SR : inhabilitarSala(codigo)
+SR -> S : inhabilitar()
+S --> SR : estado = INHABILITADA
+SR --> B : sala inhabilitada
+@enduml

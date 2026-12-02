@@ -1,0 +1,31 @@
+@startuml sec02_reservar
+title SEC-02 - Consultar disponibilidad y reservar sala (CU-02, CU-03, RF-02, RF-03, RF-05)
+actor Estudiante as E
+participant ":ServicioReservas" as SR
+participant ":Sala" as S
+participant ":PoliticaReserva" as P
+participant ":Reserva" as R
+participant ":ServicioNotificaciones" as SN
+participant ":Notificacion" as N
+
+E -> SR : consultarDisponibilidad(fecha, inicio, fin, capacidad)
+loop por cada sala con capacidad suficiente
+  SR -> S : estaDisponible(fecha, inicio, fin)
+  S --> SR : disponible
+end
+SR --> E : lista de salas libres
+
+E -> SR : crearReserva(idEstudiante, codigoSala, fecha, inicio, fin)
+SR -> P : validarDuracion(inicio, fin)
+P --> SR : duracionValida
+SR -> S : estaDisponible(fecha, inicio, fin)
+S --> SR : disponible
+alt duracion valida y sala disponible
+  SR -> R ** : <<create>> Reserva(fecha, inicio, fin)
+  SR -> SN : enviarConfirmacion(reserva)
+  SN -> N ** : <<create>> Notificacion(tipo = CONFIRMACION)
+  SR --> E : reserva confirmada
+else regla incumplida
+  SR --> E : rechazo con motivo
+end
+@enduml
